@@ -1,2 +1,6 @@
 [Home](https://github.com/AlejandroGRA/healtek_patient_monitoring/wiki)
 - [Requirements](https://github.com/AlejandroGRA/healtek_patient_monitoring/wiki/Requirements)
+- [Architecture](https://github.com/AlejandroGRA/healtek_patient_monitoring/wiki/Architecture)
+- [Services](https://github.com/AlejandroGRA/healtek_patient_monitoring/wiki/Services)
+- [Next steps](https://github.com/AlejandroGRA/healtek_patient_monitoring/wiki/Next-steps)
+- [Some history](https://github.com/AlejandroGRA/healtek_patient_monitoring/wiki/Some-history)
