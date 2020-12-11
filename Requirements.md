@@ -1,0 +1,6 @@
+- The solution must be flexible to add new sources on demand.
+- The technologies should allow to process data in real-time.
+- Alert the interested parties based on metrics calculated in real-time over data.
+- The data must be persisted, and accesible to be consumed in form of visualizations.
+- Persisted data have to be open to be queried.
+- It has to be a way to perform predictions based on the stored data.
