@@ -47,20 +47,6 @@ class Sensor:
 
         return json_dump
 ```
-### Creating a container
-Now that I have the script, I have to build a container in which the script is going to be executed. Docker provides a straight forward way to accomplish this via Dockerfile. This file contains a set of instructions to build the image for the sensor and then deploy it as a service via Docker Compose. For now, let see the Dockerfile commands to understand how it is build:
-```
-FROM python:3
-ADD sensor.py /
-RUN pip install paho-mqtt
-CMD [ "python", "./sensor.py" ]
-```
-This means: From the python 3 image, wea re going to add the previous .py sensor script (as the Dockerfile is in the same directory that the .py script, its path it is just sensor.py/) and then execute the command "pip install paho-mqtt" to get the dependencies of the script. Finally, run the script from the command prompt of the image "python sensor.py". 
-
-Then, just by opening a terminal in the same path as the Dockerfile is and running the next command, you will be able to build the image that will be used for the container (actually, this process is made by Docker Compose when it first launches the project, as it is specified in the docker-compose.yml file):
-```
-$ docker build .
-```
 4. MQTT publishing configuration:
 As each container is sharing the same "pfm" network over Docker Compose, I am able to reference each service by its name inside of this network. That is why is enough to specify "mosquitto" instead of the broker url. The conventional port for MQTT protocol is the 1883. I want to keep alive the conection just about a minute when no sensor is publishing. The topic is whatever you may want to call it, in this case is "test". Then, paho library is used by creating an instance of client for MQTT service, and then configuring the conection with the previous defined parameters. Finally, a sensor instance comes to life.
 ```
@@ -81,7 +67,20 @@ while True:
     time.sleep(5)
     client.publish(topic, sensor.get_data())
 ```
+### Creating a container
+Now that I have the script, I have to build a container in which the script is going to be executed. Docker provides a straight forward way to accomplish this via Dockerfile. This file contains a set of instructions to build the image for the sensor and then deploy it as a service via Docker Compose. For now, let see the Dockerfile commands to understand how it is build:
+```
+FROM python:3
+ADD sensor.py /
+RUN pip install paho-mqtt
+CMD [ "python", "./sensor.py" ]
+```
+This means: From the python 3 image, wea re going to add the previous .py sensor script (as the Dockerfile is in the same directory that the .py script, its path it is just sensor.py/) and then execute the command "pip install paho-mqtt" to get the dependencies of the script. Finally, run the script from the command prompt of the image "python sensor.py". 
 
+Then, just by opening a terminal in the same path as the Dockerfile is and running the next command, you will be able to build the image that will be used for the container (actually, this process is made by Docker Compose when it first launches the project, as it is specified in the docker-compose.yml file):
+```
+$ docker build .
+```
 ## Eclipse Mosquitto MQTT Broker
 This service is the central point where all the data from all the sensor live. When the sensor publish for the first time to the "test" topic, the topic is automatically created. This topic has the structure of a FIFO queue, where the first message to enter the topic is the first one to exit. The great advantage of having a MQTT broker in the architecture is to have a single point of access for all sensors data. This simplifies the structure and management of not only the services, but also the data pipeline. 
 
