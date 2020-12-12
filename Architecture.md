@@ -1,2 +1,3 @@
 With the previous business requirements in mind, the ideal architecture must achieve them in the most efficient, efective way. At this point, let see an overview of the proposed solution:
-
+[![Architecture.png](https://i.postimg.cc/x16Hd2DR/Architecture.png)](https://postimg.cc/XryX2tvG)
+In this image, each logo represents a Docker container, and each container is a service defined in the docker-compose.yml of the file.
