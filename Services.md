@@ -75,7 +75,7 @@ ADD sensor.py /
 RUN pip install paho-mqtt
 CMD [ "python", "./sensor.py" ]
 ```
-This means: From the python 3 image, wea re going to add the previous .py sensor script (as the Dockerfile is in the same directory that the .py script, its path it is just sensor.py/) and then execute the command "pip install paho-mqtt" to get the dependencies of the script. Finally, run the script from the command prompt of the image "python sensor.py". 
+This means: From the python 3 image, we are going to add the previous .py sensor script (as the Dockerfile is in the same directory that the .py script, its path it is just sensor.py/) and then execute the command "pip install paho-mqtt" to get the dependencies of the script. Finally, run the script from the command prompt of the image "python sensor.py". 
 
 Then, just by opening a terminal in the same path as the Dockerfile is and running the next command, you will be able to build the image that will be used for the container (actually, this process is made by Docker Compose when it first launches the project, as it is specified in the docker-compose.yml file):
 ```
@@ -83,7 +83,7 @@ $ docker build .
 ```
 ## Eclipse Mosquitto MQTT Broker
 ### What is and Why Eclipse Mosquitto
-This service is the central point where all the data from all the sensor live. When the sensor publish for the first time to the "test" topic, the topic is automatically created. This topic has the structure of a FIFO queue, where the first message to enter the topic is the first one to exit. The great advantage of having a MQTT broker in the architecture is to have a single point of access for all sensors data. This simplifies the structure and management of not only the services, but also the data pipeline. 
+This service is the central point where all the data from all the sensor live. When the sensor published for the first time to the "test" topic, the topic is automatically created. This topic has the structure of a FIFO queue, where the first message to enter the topic is the first one to exit. The great advantage of having a MQTT broker in the architecture is to have a single point of access for all sensors data. This simplifies the structure and management of not only the services, but also the data pipeline. 
 
 When the topic is receiving messages, it is posible to start sending them to the subscribed services. In Healtek, at the moment, NiFi is the suscriber of the topic, but the flexibility of having a broker is to have the chance to suscribe as many services as needed at any time, and the broker will take care of sending them the data by itself. 
 
@@ -116,7 +116,7 @@ This is achieved with the **ConsumeMQTT** processor. The configuration specified
 [![nifi-consume-mqtt.png](https://i.postimg.cc/tCG2hVR7/nifi-consume-mqtt.png)](https://postimg.cc/CdJG05qV)
 
 #### 2. Modify the data. The changes to be made to each of the messages consumed are:
-a. Cut out the cpu usage parameter. We are not interested in consuming storage space (and money) by saving unnecessary bytes.
+a. Cut out the cpu usage parameter. We are not interested in consuming storage space (and money) by saving unnecessary bytes.  
 b. Change the name of each of the values. Explicit > implicit. Let's make the parameters name representative enough for business people to understand.
 This two previous points are executed in the **JoltTransformJSON**. This processor requires to specify the type of transformation and the mapping between the current and the wanted state of the kay/value pairs in a json. I developed jolt transformations on this [jolt json site](https://jolt-demo.appspot.com/#inception). The result is:
 
@@ -133,7 +133,7 @@ Now that the messages are with representative names for business people, the dat
 [![nifi-putelasticsearchhttp.png](https://i.postimg.cc/3JDWHd2j/nifi-putelasticsearchhttp.png)](https://postimg.cc/6ytBr6jT)
 As it can be seen on the previous picture, the number of messages written at once in the Elasticseach cluster can be changed. For this demo, we have chosen 50 messages at a time. This parameter have a crucial impact in the performance of the application. Setting the number at lower values implies a faster response in alerting the users when the patient reach an _alert-triggering_ situation, but also demands more resources from the machine hosting Healtek and writing operations are more frequent. Balancing response time and Elasticseach cluster resources is key to achieve efficiency and efectiveness and a key point in the architecture of the application. 
 
-The secuence of the processor can be seen in the final template:
+The sequence of the processor can be seen in the final template:
 
 [![nifi-overview.png](https://i.postimg.cc/y8zSdhj6/nifi-overview.png)](https://postimg.cc/ZCVqsdXX)
 
