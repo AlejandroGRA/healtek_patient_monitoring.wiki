@@ -24,5 +24,5 @@ Now let's justify the use of these services adressing it from business requireme
 - **The technologies used should allow to process data in real-time**. NiFi can ingest, transform and load data in near real-time and sink it as it finishes the transformation or enrichment of the data. Elasticsearch can write to indexes each couple of seconds which is good enough for our purposes.
 - **Send alerts to the interested parties based on metrics calculated in real-time over data**. Kibana provides an alerting service based on user-defined metrics over the data persisted in Elasticseach.
 - **The data must be persisted, and accesible to be consumed in form of visualizations**. This requirement is met in conjunction on the Elasticseach cluster, where data is persisted on indexes, and Kibana, where Kibana make possible to consume it in several ways, being one of those visualization.
-- **Persisted data have to be available to query**. Kibana can run queries over the Elasticsearch indexes.
+- **Persisted data have to be available to query in near real-time**. Kibana can run queries over the Elasticsearch indexes, which provides a real-time query search engine.
 - **It has to be a way to perform predictions based on the stored data**. Kibana has machine learning capabilities, being able to run machine learning jobs over the data stored in the Elasticseach indexes.
