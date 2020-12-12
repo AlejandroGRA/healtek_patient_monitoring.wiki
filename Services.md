@@ -153,12 +153,28 @@ An index can be thought of as an optimized collection of documents and each docu
 [Check the Elasticseach Documentation](https://www.elastic.co/guide/en/elasticsearch/reference/current/index.html)
 
 ## Kibana
-
+### What is and Why Kibana
 Kibana is part of the Elasticstack and provides a perfect integration with Elasticseach. If we add the mindblowing possibilities to consume the data from Elasticsearch: dashboards, automatic reporting, queries, monitoring, alerting, machine learning jobs, and a big etc. it makes it obvious why Kibana has been chosen as the final service in the architecture.
 
 [Check Kibana Documentation](https://www.elastic.co/guide/en/kibana/7.10/index.html)
 
 Please check [how to create alerts and visualizations in Kibana](https://github.com/AlejandroGRA/healtek_patient_monitoring#create-custom-alerts-in-kibana-).
+### See how the indexes are doing
+From http://localhost:5601 main page, navigate to Stack Management > Index Management. 
+
+[![Kibana-index-management.png](https://i.postimg.cc/9F7Xk076/Kibana-index-management.png)](https://postimg.cc/PPdkptKy)
+
+Then, select the index of your preference to see the state (green, as Healtek has two nodes). From here you can rebuild and flush your indexes too:
+
+[![kibana-index-state.png](https://i.postimg.cc/Jnz4YQNx/kibana-index-state.png)](https://postimg.cc/NyZc5mP2)
+
+Stats and Settings. To change the settings, just modify the json and save it.   
+
+[![kibana-index-settings.png](https://i.postimg.cc/jjQLF5Gx/kibana-index-settings.png)](https://postimg.cc/R3hS3MSy)
+
+And mappings. See in the following image how, thanks to the data transformations performed in NiFi Elasticseach dynamically mapped timestamp field to date correctly, a crucial step to make things work in Kibana:
+
+[![kibana-index-mapping.png](https://i.postimg.cc/RhPCzJRm/kibana-index-mapping.png)](https://postimg.cc/GTynF2Vg)
 
 ## Docker Compose
 At this point we will provide the reason why we used Compose to manage the application, what it is and finally, an overview of the configuration of each service within the docker-compose.yml file.
