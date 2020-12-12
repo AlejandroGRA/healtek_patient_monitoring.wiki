@@ -8,6 +8,10 @@ It has not been an easy ride. To begin with, this was my first approach to meet 
 
 Well, it is not a bad perspective (except the _not very clear_ visualization technologies) but reality did not wait to show me that what I had been thinking might not be the way to go for me.
 
+This is what I have end up doing:
+
+[![Architecture.png](https://i.postimg.cc/x16Hd2DR/Architecture.png)](https://postimg.cc/XryX2tvG) 
+
 ## Why I changed my architecture _on the fly_
 
 I began this project on 28 September of 2020 and finished on 10 December of 2020.
