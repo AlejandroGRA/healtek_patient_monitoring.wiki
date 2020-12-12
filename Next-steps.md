@@ -1,4 +1,4 @@
-Let's be honest. This is a demo. There is a lot of room for improvement. But that it is what makes this work, keep learning, keep improving and adapting the product for new needs and requirements. Here is a comprehensive list of the next Healtek implementations:
+Let's be honest. This is a demo. There is a lot of room for improvement. But that is what makes this work, keep learning, keep improving and adapting the product for new needs and requirements. Here is a comprehensive list of the next Healtek implementations:
 
 - Securing the data from sources to consumption. Healtek is considered a [medical device](https://www.who.int/medical_devices/full_deffinition/en/), which is tied to strong regulations. In any case, medical data is very sensitive, and therefore is highly regulated. It is more than mandatory to have encrypted (at rest and transport), protected data, and role-based accesses end to end. The current architecture makes it possible.
 - Use real sensors. A RaspberryPi 4 would be a nice learning curve as can run Python/paho which have been used in Healtek.
