@@ -1,8 +1,8 @@
 As the beginning point of any project, before thinking about the possible architecture, even business, comes the need. In the current context where is more valuable than ever to be eficient and safe when dealing with patients, the technology that form the final product must be in accordance with that. Having this need clear, the business is about solving it, and in terms of the product, the beginning of its development is set from the business requirements. Being more specific, Healtek, must meet the following **six** business requirements:
 
-- The solution must be flexible to add new sources on demand.
-- The technologies should allow to process data in real-time.
-- Alert the interested parties based on metrics calculated in real-time over data.
+- The solution must be flexible to add new data sources to the pipeline on demand, making it possible to enrich data if neccesary.
+- The technologies used should allow to process data in real-time.
+- Send alerts to the interested parties based on metrics calculated in real-time over data.
 - The data must be persisted, and accesible to be consumed in form of visualizations.
 - Persisted data have to be available to query.
 - It has to be a way to perform predictions based on the stored data.
