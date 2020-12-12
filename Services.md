@@ -130,6 +130,11 @@ Then, the json parameter can be referenced within the **JoltTransformJSON** proc
 Now that the messages are with representative names for business people, the date format is the required for dynamic mapping in Elasticsearch and only the interesting message data is filtered in, the data can be written to the Elasticseach cluster. The **PutElasticseachHttp** processor is used for this:
 [![nifi-putelasticsearchhttp.png](https://i.postimg.cc/3JDWHd2j/nifi-putelasticsearchhttp.png)](https://postimg.cc/6ytBr6jT)
 As it can be seen on the previous picture, the number of messages written at once in the Elasticseach cluster can be changed. For this demo, we have chosen 50 messages at a time. This parameter have a crucial impact in the performance of the application. Setting the number at lower values implies a faster response in alerting the users when the patient reach an _alert-triggering_ situation, but also demands more resources from the machine hosting Healtek and writing operations are more frequent. Balancing response time and Elasticseach cluster resources is key to achieve efficiency and efectiveness and a key point in the architecture of the application. 
+
+The secuence of the processor can be seen in the final template:
+
+[![nifi-overview.png](https://i.postimg.cc/y8zSdhj6/nifi-overview.png)](https://postimg.cc/ZCVqsdXX)
+
 ## Elasticseach Cluster
 ## Kibana
 ## Docker Compose
