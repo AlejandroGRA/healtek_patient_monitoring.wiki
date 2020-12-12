@@ -67,7 +67,15 @@ while True:
     time.sleep(5)
     client.publish(topic, sensor.get_data())
 ```
-## Mosquitto MQTT Broker
+## Eclipse Mosquitto MQTT Broker
+This service is the central point where all the data from all the sensor live. When the sensor publish for the first time to the "test" topic, the topic is automatically created. This topic has the structure of a FIFO queue, where the first message to enter the topic is the first one to exit. The great advantage of having a MQTT broker in the architecture is to have a single point of access for all sensors data. This simplifies the structure and management of not only the services, but also the data pipeline. 
+
+When the topic is receiving messages, it is posible to start sending them to the subscribed services. In Healtek, at the moment, NiFi is the suscriber of the topic, but the flexibility of having a broker is to have the chance to suscribe as many services as needed at any time, and the broker will take care of sending them the data by itself. 
+
+Mosquitto has been chosen because is very light weight and suitable for use on all devices from low power single board computers to full servers, while being simple to use and having a high number of possible configurations.
+
+[Check the official Eclipse Mosquitto Documentation](https://mosquitto.org/documentation/)
+
 ## Apache NiFi
 ### Template processors
 ## Elasticseach Cluster
