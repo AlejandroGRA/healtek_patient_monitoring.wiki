@@ -185,12 +185,17 @@ See the available configurations for [version 3 Docker Compose file](https://doc
 
 Now, let's see each part of the YML Docker Compose file:
 
-1. Declare the version of the Docker Compose File that it is going to be used to declare the configuration:
+#### 1. Declare the version of the Docker Compose file 
+
+The version used is going to determine the format, names and functionalities of your .yml configuration file.
 
 ```
 version: '3.4'
 ```
-2. Next, declare the services (containers) and their environment, network, ports and many other configurations.
+#### 2. Declare the services (containers) 
+
+Initialize their environment, network, ports and many other configurations.
+
 The **sensor** service is a container that has to be built before being run. If it is already built, Docker Compose will notice and therefore won't run again the building process. 
 - Just specify the path (context) and the name of the Dockerfile (Dockerfile). 
 - Then, the container name (container_name) that will be used inside the network, this name can be used by other services of the network to connect with it. 
@@ -292,7 +297,9 @@ The **Elasticsearch** cluster configuration requires special attention:
       - ELASTICSEARCH_HOSTS=http://elasticsearch1:9200
       - XPACK_ENCRYPTEDSAVEDOBJECTS_ENCRYPTIONKEY=min32bytelongstrongencryptionkey
 ```
-3. Declare the network. Set it to true and change each ocurrence of "pfm" by your existing network if you prefer to use one you already have.
+#### 3. Declare the network. 
+
+Set it to true and change each ocurrence of "pfm" by your existing network if you prefer to use one you already have.
 ```
 networks:
   pfm:
