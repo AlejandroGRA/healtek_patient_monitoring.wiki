@@ -136,6 +136,124 @@ The secuence of the processor can be seen in the final template:
 [![nifi-overview.png](https://i.postimg.cc/y8zSdhj6/nifi-overview.png)](https://postimg.cc/ZCVqsdXX)
 
 ## Elasticseach Cluster
+### Why Elasticseach
+We decided to have a two-node cluster of Elasticsearch because it brings a nice balance between resources consumption and resilience to failures. Elasticseach is a noSQL database, specially fast when queried, making possible to run real-time queries. It allows a nice writing rate, about a couple of seconds, which is enough for the application to meet the requirements. Elasticseach is not a new technology, specially talking about Big Data ecosystem. It has been around since 2010, and the community behind is alive and the development of new releases is pretty active. More relevant than that is the functionalities that provides, as we covered every requeriment thanks to that. Those are the main factors that made Elasticsearch part of the Healtek solution.
+
+You can see specific configurations for Elasticseach services in Healtek at [YML file]().
+ 
+### What is Elasticseach
+Looking at what Elasticsearch actually is, it is a distributed document store. Instead of storing information as rows of columnar data, Elasticsearch stores complex data structures that have been serialized as JSON documents. When you have multiple Elasticsearch nodes in a cluster, stored documents are distributed across the cluster and can be accessed immediately from any node.
+
+When a document is stored, it is indexed and fully searchable in near real-time--within 1 second. Elasticsearch uses a data structure called an inverted index that supports very fast full-text searches. An inverted index lists every unique word that appears in any document and identifies all of the documents each word occurs in.
+
+An index can be thought of as an optimized collection of documents and each document is a collection of fields, which are the key-value pairs that contain your data. By default, Elasticsearch indexes all data in every field and each indexed field has a dedicated, optimized data structure. For example, text fields are stored in inverted indices, and numeric and geo fields are stored in BKD trees. The ability to use the per-field data structures to assemble and return search results is what makes Elasticsearch so fast.
+
+[Check the Elasticseach Documentation](https://www.elastic.co/guide/en/elasticsearch/reference/current/index.html)
+
 ## Kibana
+
+Kibana is part of the Elasticstack and provides a perfect integration with Elasticseach. If we add the mindblowing possibilities to consume the data from Elasticsearch: dashboards, automatic reporting, queries, monitoring, alerting, machine learning jobs, and a big etc. it makes it obvious why Kibana has been chosen as the final service in the architecture.
+
+[Check Kibana Documentation](https://www.elastic.co/guide/en/kibana/7.10/index.html)
+
+Please check [how to create alerts and visualizations in Kibana](https://github.com/AlejandroGRA/healtek_patient_monitoring#create-custom-alerts-in-kibana-).
+
 ## Docker Compose
+At this point we will provide the reason why we used Compose to manage the application, what it is and finally, an overview of the configuration of each service within the docker-compose.yml file.
+### Why Docker Compose
+Docker Compose is the natural step after using Docker. I started to develop and launching the first services as single containers with Docker in the initial stages of Healtek development. Soon, it became tedious having to launch, stop, remove and passing parameters one container at a time. Docker Compose was already installed on my machine so I was basically a .yml file of distance from saving a lot of time to launch the application. I am considering Kubernetes as a next step as it has a nice community and documentation behind to learn a lot from and also a very powerful set of features, like scaling resources as needed, which is handy while more patients join Healtek.
+### What is Docker Compose 
+Compose is a tool for defining and running multi-container Docker applications. With Compose, you use a YAML file to configure your application’s services. Then, with a single command, you create and start all the services from your configuration. To learn more about all the features of Compose, see the list of features.
+
+Compose works in all environments: production, staging, development, testing, as well as CI workflows. You can learn more about each case in Common Use Cases.
+
+Using Compose is basically a three-step process:
+
+    Define your app’s environment with a Dockerfile so it can be reproduced anywhere.
+
+    Define the services that make up your app in docker-compose.yml so they can be run together in an isolated environment.
+
+    Run docker-compose up and Compose starts and runs your entire app.
+
+
+[Check the Docker Compose Documentation](https://docs.docker.com/compose/)
 ### YML file
+```
+version: '3.4'
+
+services:
+
+  sensor:
+    build:
+      dockerfile: Dockerfile
+      context: ./sensor
+    container_name: sensor
+    networks:
+      - pfm
+    depends_on:
+      - mosquitto
+  mosquitto:
+    image: eclipse-mosquitto:1.6.12
+    container_name: mosquitto
+    ports:
+      - "1883:1883"
+    networks:
+      - pfm
+  nifi:
+    image: apache/nifi
+    container_name: nifi
+    ports: 
+      - "8080:8080"
+    networks:
+      - pfm
+  elasticsearch1:
+    image: docker.elastic.co/elasticsearch/elasticsearch:7.10.0
+    container_name: elasticsearch1
+    ports:
+      - "9200:9200"
+      - "9300:9300"
+    networks:
+      - pfm
+    environment:
+      - node.name=elasticsearch1
+      - cluster.name=docker-cluster
+      - discovery.seed_hosts=elasticsearch2
+      - cluster.initial_master_nodes=elasticsearch1,elasticsearch2
+      - bootstrap.memory_lock=true
+      - xpack.watcher.enabled=true
+      - "ES_JAVA_OPTS=-Xms512m -Xmx512m"
+    ulimits:
+      memlock:
+        soft: -1
+        hard: -1
+  elasticsearch2:
+    image: docker.elastic.co/elasticsearch/elasticsearch:7.10.0
+    container_name: elasticsearch2
+    networks:
+      - pfm
+    environment:
+      - node.name=elasticsearch2
+      - cluster.name=docker-cluster
+      - discovery.seed_hosts=elasticsearch1
+      - cluster.initial_master_nodes=elasticsearch1,elasticsearch2
+      - bootstrap.memory_lock=true
+      - "ES_JAVA_OPTS=-Xms512m -Xmx512m"
+    ulimits:
+      memlock:
+        soft: -1
+        hard: -1
+  kibana:
+    image: docker.elastic.co/kibana/kibana:7.10.0
+    container_name: kibana
+    ports:
+     - "5601:5601"
+    networks:
+      - pfm
+    environment:
+      - ELASTICSEARCH_HOSTS=http://elasticsearch1:9200
+      - XPACK_ENCRYPTEDSAVEDOBJECTS_ENCRYPTIONKEY=min32bytelongstrongencryptionkey
+
+networks:
+  pfm:
+    external: false
+```
