@@ -3,7 +3,7 @@
 - [Architecture](https://github.com/AlejandroGRA/healtek_patient_monitoring/wiki/Architecture)
 - [Services](https://github.com/AlejandroGRA/healtek_patient_monitoring/wiki/Services)
   - [Sensor](https://github.com/AlejandroGRA/healtek_patient_monitoring/wiki/Services#sensor)
-  - [Mosquitto MQTT Broker](https://github.com/AlejandroGRA/healtek_patient_monitoring/wiki/Services#mosquitto-mqtt-broker)
+  - [Eclipse Mosquitto MQTT Broker](https://github.com/AlejandroGRA/healtek_patient_monitoring/wiki/Services#eclipse-mosquitto-mqtt-broker)
   - [Apache NiFi](https://github.com/AlejandroGRA/healtek_patient_monitoring/wiki/Services#apache-nifi)
   - [Elasticsearch Cluster](https://github.com/AlejandroGRA/healtek_patient_monitoring/wiki/Services#elasticsearch-cluster)
   - [Kibana](https://github.com/AlejandroGRA/healtek_patient_monitoring/wiki/Services#kibana)
