@@ -82,6 +82,7 @@ Then, just by opening a terminal in the same path as the Dockerfile is and runni
 $ docker build .
 ```
 ## Eclipse Mosquitto MQTT Broker
+### What is and Why Eclipse Mosquitto
 This service is the central point where all the data from all the sensor live. When the sensor publish for the first time to the "test" topic, the topic is automatically created. This topic has the structure of a FIFO queue, where the first message to enter the topic is the first one to exit. The great advantage of having a MQTT broker in the architecture is to have a single point of access for all sensors data. This simplifies the structure and management of not only the services, but also the data pipeline. 
 
 When the topic is receiving messages, it is posible to start sending them to the subscribed services. In Healtek, at the moment, NiFi is the suscriber of the topic, but the flexibility of having a broker is to have the chance to suscribe as many services as needed at any time, and the broker will take care of sending them the data by itself. 
@@ -91,6 +92,7 @@ Mosquitto has been chosen because is very light weight and suitable for use on a
 [Check the official Eclipse Mosquitto Documentation](https://mosquitto.org/documentation/)
 
 ## Apache NiFi
+### What is and Why Apache NiFi
 This is where the data is ingested, processed and loaded into Elasticseach cluster. Apache NiFi provides a simple way to create and mantain a fully automated dataflow between systems, through an user interface. We have chose NiFi mainly because its flexibilty. Going deep into the reasons, some of the **features that made NiFi to be part of Healtek are**:
 
 - Is provides a easy access to configure, debug and monitor the data pipeline, having great visibilty of what is going on at every step of the processing.
@@ -139,7 +141,7 @@ The secuence of the processor can be seen in the final template:
 ### Why Elasticseach
 We decided to have a two-node cluster of Elasticsearch because it brings a nice balance between resources consumption and resilience to failures. Elasticseach is a noSQL database, specially fast when queried, making possible to run real-time queries. It allows a nice writing rate, about a couple of seconds, which is enough for the application to meet the requirements. Elasticseach is not a new technology, specially talking about Big Data ecosystem. It has been around since 2010, and the community behind is alive and the development of new releases is pretty active. More relevant than that is the functionalities that provides, as we covered every requeriment thanks to that. Those are the main factors that made Elasticsearch part of the Healtek solution.
 
-You can see specific configurations for Elasticseach services in Healtek at [YML file]().
+You can see specific configurations for Elasticseach services in Healtek at [YML file](https://github.com/AlejandroGRA/healtek_patient_monitoring/wiki/Services#yml-file).
  
 ### What is Elasticseach
 Looking at what Elasticsearch actually is, it is a distributed document store. Instead of storing information as rows of columnar data, Elasticsearch stores complex data structures that have been serialized as JSON documents. When you have multiple Elasticsearch nodes in a cluster, stored documents are distributed across the cluster and can be accessed immediately from any node.
@@ -178,9 +180,22 @@ Using Compose is basically a three-step process:
 
 [Check the Docker Compose Documentation](https://docs.docker.com/compose/)
 ### YML file
+
+See the available configurations for [version 3 Docker Compose file](https://docs.docker.com/compose/compose-file/).
+
+Now, let's see each part of the YML Docker Compose file:
+
+1. Declare the version of the Docker Compose File that it is going to be used to declare the configuration:
+
 ```
 version: '3.4'
-
+```
+2. Next, declare the services (containers) and their environment, network, ports and many other configurations.
+The **sensor** service is a container that has to be built before being run. If it is already built, Docker Compose will notice and therefore won't run again the building process. 
+- Just specify the path (context) and the name of the Dockerfile (Dockerfile). 
+- Then, the container name (container_name) that will be used inside the network, this name can be used by other services of the network to connect with it. 
+- The network where the container will be part of. Be aware that the container can connect only with the containers that share the same network. - - And with depends_on you can tell Compose to launch a service before, if it is necessary for the current one to launch and run correctly. In this case, I need to have Mosquitto available to publish messages to it, otherwise it will cause an error and the sensor container will fail to run.
+```
 services:
 
   sensor:
@@ -192,6 +207,9 @@ services:
       - pfm
     depends_on:
       - mosquitto
+```
+**Eclipse Mosquitto** service is simple, and so it is its configuration for this project. As it is an image available in the Docker Hub, it just need the version number tag (specify the version whenever possible as "latest" tag can bring you compatibility issues in the long run). Write the image name followed by a colon and the version number in the image parameter as follows:
+```
   mosquitto:
     image: eclipse-mosquitto:1.6.12
     container_name: mosquitto
@@ -199,6 +217,9 @@ services:
       - "1883:1883"
     networks:
       - pfm
+```
+**Apache NiFi** config is pretty standard, just be careful with the ports, this configuration may clash with your host environment, because 8080 port is not that rare to be used. Feel free to change it to fit your needs.
+```
   nifi:
     image: apache/nifi
     container_name: nifi
@@ -206,6 +227,19 @@ services:
       - "8080:8080"
     networks:
       - pfm
+```
+The **Elasticsearch** cluster configuration requires special attention:
+- Please note that you must bring up a container for each node (elasticsearch1, elasticseach2).
+- For each container (node) specify the iamge, name, ports, and networks as usual.
+- The environment part is where Docker Compose will take the values for the variables that we declare and write them into the elasticseach.yml file each time Compose create (or restart) the container. This .yml file is the main configuration file for Elasticsearch.
+  - node.name is declaring the name of the node as you may have noticed.
+  - cluster.name is the name of the cluster this node is going to be. Make sure you write the exact same name for all your nodes.
+  - [discovery.seed_hosts](https://www.elastic.co/guide/en/elasticsearch/reference/current/modules-discovery-settings.html) provides a list of the addresses of the master-eligible nodes in the cluster. May also be a single string containing the addresses separated by commas. Each address has the format host:port or host. The host is either a host name to be resolved by DNS, an IPv4 address, or an IPv6 address.
+  - [cluster.initial_master_nodes](https://www.elastic.co/guide/en/elasticsearch/reference/master/important-settings.html#initial_master_nodes) When you start an Elasticsearch cluster for the first time, a cluster bootstrapping step determines the set of master-eligible nodes whose votes are counted in the first election. In development mode, with no discovery settings configured, this step is performed automatically by the nodes themselves. Because auto-bootstrapping is inherently unsafe, when starting a new cluster in production mode, you must explicitly list the master-eligible nodes whose votes should be counted in the very first election. You set this list using the cluster.initial_master_nodes setting.
+  - [bootstrap.memory_lock](https://www.elastic.co/guide/en/elasticsearch/reference/master/setup-configuration-memory.html#bootstrap-memory_lock) when set to true, it locks the process address space into RAM, preventing any Elasticsearch heap memory from being swapped out.
+  - xpack.watcher.enabled makes visible the [Watcher](https://www.elastic.co/guide/en/kibana/current/watcher-ui.html) functionality from Kibana.
+  - "[ES_JAVA_OPTS](https://www.elastic.co/guide/en/elasticsearch/reference/current/important-settings.html#heap-size-settings)=-Xms512m -Xmx512m". By default, Elasticsearch tells the JVM to use a heap with a minimum and maximum size of 1 GB. When moving to production, it is important to configure heap size to ensure that Elasticsearch has enough heap available. In this case I am setting it to 512 MB.
+```
   elasticsearch1:
     image: docker.elastic.co/elasticsearch/elasticsearch:7.10.0
     container_name: elasticsearch1
@@ -242,6 +276,11 @@ services:
       memlock:
         soft: -1
         hard: -1
+```
+**Kibana** has two relevant configurations for environment:
+- ELASTICSEARCH_HOSTS. Here you can point to the URL where Elasticseach is being served at.
+- XPACK_ENCRYPTEDSAVEDOBJECTS_ENCRYPTIONKEY. This variable is used to encrypt alert objects, and therefore is recommended to be personal (so change it). It is also mandatory to initialize it to create alerts in Kibana.
+```
   kibana:
     image: docker.elastic.co/kibana/kibana:7.10.0
     container_name: kibana
@@ -252,7 +291,9 @@ services:
     environment:
       - ELASTICSEARCH_HOSTS=http://elasticsearch1:9200
       - XPACK_ENCRYPTEDSAVEDOBJECTS_ENCRYPTIONKEY=min32bytelongstrongencryptionkey
-
+```
+3. Declare the network. Set it to true and change each ocurrence of "pfm" by your existing network if you prefer to use one you already have.
+```
 networks:
   pfm:
     external: false
