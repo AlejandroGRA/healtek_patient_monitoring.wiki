@@ -77,7 +77,29 @@ Mosquitto has been chosen because is very light weight and suitable for use on a
 [Check the official Eclipse Mosquitto Documentation](https://mosquitto.org/documentation/)
 
 ## Apache NiFi
+This is where the data is ingested, processed and loaded into Elasticseach cluster. Apache NiFi provides a simple way to create and mantain a fully automated dataflow between systems, through an user interface. We have chose NiFi mainly because its flexibilty. Going deep into the reasons, some of the **features that made NiFi to be part of Healtek are**:
+
+- Is provides a easy access to configure, debug and monitor the data pipeline, having great visibilty of what is going on at every step of the processing.
+- NiFi is highly configurable:
+  - Loss tolerant vs guaranteed delivery. When we are having to enrich data and processing very sensitive information, is key to not miss a step while handling data.
+  - Low latency vs high throughput. One if the business requirements is to be flexible. Today, we are writing to Elasticsearch each couple of secords, but tomorrow we may need to write to a relational database in a more _old school_ batch way.
+  - Data flow can be modified at runtime. 
+- Data Provenance. Today, if your data is not governed and tracked, specially while dealing with sensitive data, you may not only experience trouble when trying to make right decisions from your data, but also while trying to meet the regulations requirements in the real world.
+  - Track dataflow from beginning to end.
+- Possibility to develop our own connectors and data processors from an archetype.
+- It can be secured. This is mandatory for enterprises which use health data.
+  - SSL, SSH, HTTPS, encrypted content, etc...
+  - Multi-tenant authorization and internal authorization/policy management.
+
 ### Template processors
+Talking about Healtek, NiFi takes part when the Mosquitto broker "test" topic is available to be subscribed from. The main tasks for NiFi to accomplish are:
+
+#### 1. Ingest the data with an MQTT connector.
+#### 2. Modify the data. The changes to be made to each of the messages consumed are:
+- Cut out the cpu usage parameter. We are not interested in consuming storage space (and money) by saving unnecessary bytes.
+- Change the name of each of the values. Explicit > implicit. Let's make the parameters name representative enough for business people to understand.
+- Change the date format. This is key, because if the format is compliant with the one specified by Elasticseach, we can avoid creating the index by hand by taking advantage of the dynamic mapping of parameters types. If we would had left the date format with separated by dashes, Elasticseach would have interpreted it as string type, making it impossible to create visualizations and alerts, as it is a key parameter for such tasks.
+#### 3. Write the data to Elasticsearch.
 ## Elasticseach Cluster
 ## Kibana
 ## Docker Compose
