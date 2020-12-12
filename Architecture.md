@@ -13,15 +13,16 @@ In this image, each logo represents a Docker container, and each container is a 
 - **Kibana**. Kibana is the consume layer of the solution, and relies on the Elasticsearch cluster. Kibana provides a wide range of services, although the current state of Healtek takes advantage primarly of alerts and actions, and dashboards (visualizations).
 - **Docker compose**. Is the main orchestrator of the application, saving development time when running, stoping and configuring environment variables for each of the services. Its .yml file provides a single point of configuration for all the services, saving developing time otherwise wasted by having to run and configure each container separately.
 
- Each of the services are described in more detail in the Services page of this Wiki.
+ Each of the services are described in more detail in the [Services](https://github.com/AlejandroGRA/healtek_patient_monitoring/wiki/Services) page of this Wiki.
 
 ## Architecture vs requirements
 
 Now let's justify the use of these services adressing it from business requirements perspective, and see how they fit in the overall solution:
 
-- The solution must be flexible to add new data sources to the pipeline on demand, making it possible to enrich data if neccesary.
-- The technologies used should allow to process data in real-time.
-- Send alerts to the interested parties based on metrics calculated in real-time over data.
-- The data must be persisted, and accesible to be consumed in form of visualizations.
-- Persisted data have to be available to query.
-- It has to be a way to perform predictions based on the stored data.
+- **The solution must be flexible to add new data sources to the pipeline on demand, making it possible to enrich data if neccesary**.
+  NiFi has been chosen as the central piece of the architecture as it provides multiples connectors to sources and sinks, while being possible to [implement one from scratch if neccesary](https://medium.com/hashmapinc/creating-custom-processors-and-controllers-in-apache-nifi-e14148740ea). Also, it has several processors to transform data, having the possibility to program a custom one. On top of that, it has a reasonable documentation and support from the community. 
+- **The technologies used should allow to process data in real-time**. NiFi can ingest, transform and load data in near real-time and sink it as it finishes the transformation or enrichment of the data. Elasticsearch can write to indexes each couple of seconds which is good enough for our purposes.
+- **Send alerts to the interested parties based on metrics calculated in real-time over data**. Kibana provides an alerting service based on user-defined metrics over the data persisted in Elasticseach.
+- **The data must be persisted, and accesible to be consumed in form of visualizations**. This requirement is met in conjunction on the Elasticseach cluster, where data is persisted on indexes, and Kibana, where Kibana make possible to consume it in several ways, being one of those visualization.
+- **Persisted data have to be available to query**. Kibana can run queries over the Elasticsearch indexes.
+- **It has to be a way to perform predictions based on the stored data**. Kibana has machine learning capabilities, being able to run machine learning jobs over the data stored in the Elasticseach indexes.
