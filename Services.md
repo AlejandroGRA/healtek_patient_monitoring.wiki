@@ -47,6 +47,20 @@ class Sensor:
 
         return json_dump
 ```
+### Creating a container
+Now that I have the script, I have to build a container in which the script is going to be executed. Docker provides a straight forward way to accomplish this via Dockerfile. This file contains a set of instructions to build the image for the sensor and then deploy it as a service via Docker Compose. For now, let see the Dockerfile commands to understand how it is build:
+```
+FROM python:3
+ADD sensor.py /
+RUN pip install paho-mqtt
+CMD [ "python", "./sensor.py" ]
+```
+This means: From the python 3 image, wea re going to add the previous .py sensor script (as the Dockerfile is in the same directory that the .py script, its path it is just sensor.py/) and then execute the command "pip install paho-mqtt" to get the dependencies of the script. Finally, run the script from the command prompt of the image "python sensor.py". 
+
+Then, just by opening a terminal in the same path as the Dockerfile is and running the next command, you will be able to build the image that will be used for the container (actually, this process is made by Docker Compose when it first launches the project, as it is specified in the docker-compose.yml file):
+```
+$ docker build .
+```
 4. MQTT publishing configuration:
 As each container is sharing the same "pfm" network over Docker Compose, I am able to reference each service by its name inside of this network. That is why is enough to specify "mosquitto" instead of the broker url. The conventional port for MQTT protocol is the 1883. I want to keep alive the conection just about a minute when no sensor is publishing. The topic is whatever you may want to call it, in this case is "test". Then, paho library is used by creating an instance of client for MQTT service, and then configuring the conection with the previous defined parameters. Finally, a sensor instance comes to life.
 ```
@@ -67,6 +81,7 @@ while True:
     time.sleep(5)
     client.publish(topic, sensor.get_data())
 ```
+
 ## Eclipse Mosquitto MQTT Broker
 This service is the central point where all the data from all the sensor live. When the sensor publish for the first time to the "test" topic, the topic is automatically created. This topic has the structure of a FIFO queue, where the first message to enter the topic is the first one to exit. The great advantage of having a MQTT broker in the architecture is to have a single point of access for all sensors data. This simplifies the structure and management of not only the services, but also the data pipeline. 
 
@@ -91,15 +106,31 @@ This is where the data is ingested, processed and loaded into Elasticseach clust
   - SSL, SSH, HTTPS, encrypted content, etc...
   - Multi-tenant authorization and internal authorization/policy management.
 
+[Check the Apache NiFi Documentation](https://nifi.apache.org/docs.html)
 ### Template processors
 Talking about Healtek, NiFi takes part when the Mosquitto broker "test" topic is available to be subscribed from. The main tasks for NiFi to accomplish are:
 
 #### 1. Ingest the data with an MQTT connector.
+This is achieved with the **ConsumeMQTT** processor. The configuration specified is the following:
+[![nifi-consume-mqtt.png](https://i.postimg.cc/tCG2hVR7/nifi-consume-mqtt.png)](https://postimg.cc/CdJG05qV)
+
 #### 2. Modify the data. The changes to be made to each of the messages consumed are:
-- Cut out the cpu usage parameter. We are not interested in consuming storage space (and money) by saving unnecessary bytes.
-- Change the name of each of the values. Explicit > implicit. Let's make the parameters name representative enough for business people to understand.
-- Change the date format. This is key, because if the format is compliant with the one specified by Elasticseach, we can avoid creating the index by hand by taking advantage of the dynamic mapping of parameters types. If we would had left the date format with separated by dashes, Elasticseach would have interpreted it as string type, making it impossible to create visualizations and alerts, as it is a key parameter for such tasks.
+a. Cut out the cpu usage parameter. We are not interested in consuming storage space (and money) by saving unnecessary bytes.
+b. Change the name of each of the values. Explicit > implicit. Let's make the parameters name representative enough for business people to understand.
+This two previous points are executed in the **JoltTransformJSON**. This processor requires to specify the type of transformation and the mapping between the current and the wanted state of the kay/value pairs in a json. I developed jolt transformations on this [jolt json site](https://jolt-demo.appspot.com/#inception). The result is:
+
+[![nifi-jolt-transform-json1.png](https://i.postimg.cc/WzTScQHg/nifi-jolt-transform-json1.png)](https://postimg.cc/gXt3vBd2)
+
+c. Change the date format. This is key, because if the format is compliant with the one specified by Elasticseach, we can avoid creating the index by hand by taking advantage of the dynamic mapping of parameters types. If we would had left the date format with separated by dashes, Elasticseach would have interpreted it as string type, making it impossible to create visualizations and alerts, as it is a key parameter for such tasks. 
+
+Nevertheless, achieving this simple transformation is not trivial in NiFi. This is because NiFi cannot transform json values directly. The json parameter has to be set as an FlowFile attribute with the **EvalJsonPath** processor first:
+[![nifi-evaluate-json-path.png](https://i.postimg.cc/RhY3LtKh/nifi-evaluate-json-path.png)](https://postimg.cc/WqMb2h9c)
+Then, the json parameter can be referenced within the **JoltTransformJSON** processor. The jolt is a bit tricky in this part as the available transformations via jolt at the moment are very limited. I got it by using the only two available string transformations, string slicing and concatenation:
+[![nifi-jolt-transform-json2.png](https://i.postimg.cc/BZ710rk3/nifi-jolt-transform-json2.png)](https://postimg.cc/JtJh32RY)
 #### 3. Write the data to Elasticsearch.
+Now that the messages are with representative names for business people, the date format is the required for dynamic mapping in Elasticsearch and only the interesting message data is filtered in, the data can be written to the Elasticseach cluster. The **PutElasticseachHttp** processor is used for this:
+[![nifi-putelasticsearchhttp.png](https://i.postimg.cc/3JDWHd2j/nifi-putelasticsearchhttp.png)](https://postimg.cc/6ytBr6jT)
+As it can be seen on the previous picture, the number of messages written at once in the Elasticseach cluster can be changed. For this demo, we have chosen 50 messages at a time. This parameter have a crucial impact in the performance of the application. Setting the number at lower values implies a faster response in alerting the users when the patient reach an _alert-triggering_ situation, but also demands more resources from the machine hosting Healtek and writing operations are more frequent. Balancing response time and Elasticseach cluster resources is key to achieve efficiency and efectiveness and a key point in the architecture of the application. 
 ## Elasticseach Cluster
 ## Kibana
 ## Docker Compose
