@@ -1,5 +1,7 @@
 Welcome to the healtek_patient_monitoring wiki!
 
+[![Logo.png](https://i.postimg.cc/dDPkLSX6/Logo.png)](https://postimg.cc/SYdNPVmY)
+
 This wiki is intended to be a source for architecture/technology related questions, a little bit of history on why Healtek is the way it is today and also to provide some perspective in future steps for improvement.
 
 ### What is the idea behind Healtek?
