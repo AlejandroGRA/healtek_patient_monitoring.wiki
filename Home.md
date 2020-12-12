@@ -12,4 +12,4 @@ Healtek is a Docker application which represents an approach in how to implement
 
 In this wiki you can find a glimpse at requirements, architecture decisions, tecnhnologies used and their posibilities, next steps for development and a little bit of history.
 
-I hope this will be something that you can learn anything about.
+I hope this will be something that you can learn anything from.
