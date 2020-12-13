@@ -18,7 +18,7 @@ I began this project on 28 September of 2020 and finished on 10 December of 2020
 
 I had two major limitations:
 
-1. **Time**. I know it is a common issue, but when you are _more than_ fulltime technology consultant at a big firm and on top of that you are studying Computer Science Degree while maintaining a healthy relationship with your loved ones time is a golden asset. No time is wasted, but taking a break sometimes is mandatory too.
+1. **Time**. I know it is a common issue, but when you are _more than_ fulltime technology consultant and on top of that you are studying Computer Science Degree while maintaining a healthy relationship with your loved ones, time is a golden asset. No time is wasted, but taking a break sometimes is mandatory too.
 
 2. **Windows 10**. 
 - I ignored how bad Docker behaves on Windows, until I tried to launch six containers with Docker Compose from PowerShell. At first I thought that not setting up a Linux virtual machine for the project but instead launching it directly on my host machine would allow me to use all my RAM and CPU resources, expanding the available space to create a bigger application. I was wrong. Docker was lagging badly, I tried several solutions to optimize it, but time was running. I ended up setting a Ubuntu 20.4 virtual machine in VirtualBox. At this point, Windows 10 had had a determinant impact on my final solution. I had to be very picky with the technologies.
