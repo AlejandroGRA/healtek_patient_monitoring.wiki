@@ -1,5 +1,5 @@
 ## Sensor
-It is valid to understand it as a medical device. This service is a container that executes a Python 3.8 script. This script is creating an instance of a simulated biometric sensor, and then calling a function each 5 seconds that publish the data via MQTT to the Mosquitto container. 
+It is valid to understand it as a medical device. This service is a container that executes a Python 3.8 script. This script creates an instance of a simulated biometric sensor, and then calling a function each 5 seconds that publish the data via MQTT to the Mosquitto container. 
 ### A message sample
 Each five seconds a message is published. This message is JSON formatted, and contains 5 parameters:
 - **id**. Is the unique identification for each sensor. To simplify the demo, the sensor id is the same as the patient id. Integer value type. Range [1].
@@ -48,7 +48,7 @@ class Sensor:
         return json_dump
 ```
 4. MQTT publishing configuration:
-As each container is sharing the same "pfm" network over Docker Compose, I am able to reference each service by its name inside of this network. That is why is enough to specify "mosquitto" instead of the broker url. The conventional port for MQTT protocol is the 1883. I want to keep alive the conection just about a minute when no sensor is publishing. The topic is whatever you may want to call it, in this case is "test". Then, paho library is used by creating an instance of client for MQTT service, and then configuring the conection with the previous defined parameters. Finally, a sensor instance comes to life.
+As each container is sharing the same "pfm" network over Docker Compose, I am able to reference each container (service) by its name inside of this network. That is why is enough to specify "mosquitto" instead of the broker url. The conventional port for MQTT protocol is the 1883. I want to keep alive the conection just about a minute when no sensor is publishing. The topic is whatever you may want to call it, in this case is "test". Then, paho library is used by creating an instance of client for MQTT service, and then configuring the conection with the previous defined parameters. Finally, a sensor instance comes to life.
 ```
 broker = "mosquitto"
 port = 1883
@@ -83,9 +83,9 @@ $ docker build .
 ```
 ## Eclipse Mosquitto MQTT Broker
 ### What is and Why Eclipse Mosquitto
-This service is the central point where all the data from all the sensor live. When the sensor published for the first time to the "test" topic, the topic is automatically created. This topic has the structure of a FIFO queue, where the first message to enter the topic is the first one to exit. The great advantage of having a MQTT broker in the architecture is to have a single point of access for all sensors data. This simplifies the structure and management of not only the services, but also the data pipeline. 
+This service is the central point where all the data from all the sensor lives. When the sensor published for the first time to the "test" topic, the topic is automatically created. This topic has the structure of a FIFO queue, where the first message to enter the topic is the first one to exit. The great advantage of having a MQTT broker in the architecture is to have a single point of access for all sensors data. This simplifies the structure and management of not only the services, but also the data pipeline. 
 
-When the topic is receiving messages, it is posible to start sending them to the subscribed services. In Healtek, at the moment, NiFi is the suscriber of the topic, but the flexibility of having a broker is to have the chance to suscribe as many services as needed at any time, and the broker will take care of sending them the data by itself. 
+When the topic is receiving messages, it is posible to start sending them to the subscribed services. In Healtek, at the moment, NiFi is the suscriber of the topic, but the flexibility of having a broker is to have the chance to subscribe as many services as needed at any time, and the broker will take care of sending them the data by itself. 
 
 Mosquitto has been chosen because is very light weight and suitable for use on all devices from low power single board computers to full servers, while being simple to use and having a high number of possible configurations.
 
@@ -118,32 +118,32 @@ This is achieved with the **ConsumeMQTT** processor. The configuration specified
 #### 2. Modify the data. The changes to be made to each of the messages consumed are:
 a. Cut out the cpu usage parameter. We are not interested in consuming storage space (and money) by saving unnecessary bytes.  
 b. Change the name of each of the values. Explicit > implicit. Let's make the parameters name representative enough for business people to understand.
-This two previous points are executed in the **JoltTransformJSON**. This processor requires to specify the type of transformation and the mapping between the current and the wanted state of the kay/value pairs in a json. I developed jolt transformations on this [jolt json site](https://jolt-demo.appspot.com/#inception). The result is:
+This two previous points are executed in the **JoltTransformJSON**. This processor requires to specify the type of transformation and the mapping between the current and the wanted state of the key/value pairs in a json. I developed jolt transformations on this [jolt json site](https://jolt-demo.appspot.com/#inception). The result is:
 
 [![nifi-jolt-transform-json1.png](https://i.postimg.cc/WzTScQHg/nifi-jolt-transform-json1.png)](https://postimg.cc/gXt3vBd2)
 
-c. Change the date format. This is key, because if the format is compliant with the one specified by Elasticseach, we can avoid creating the index by hand by taking advantage of the dynamic mapping of parameters types. If we would had left the date format with separated by dashes, Elasticseach would have interpreted it as string type, making it impossible to create visualizations and alerts, as it is a key parameter for such tasks. 
+c. Change the date format. This is key, because if the format is compliant with the one specified by Elasticsearch, we can avoid creating the index by hand by taking advantage of the dynamic mapping of parameters types. If we would had left the date format separated by dashes, Elasticsearch would have interpreted it as string type, making it impossible to create visualizations and alerts, as it is a key parameter for such tasks. 
 
 Nevertheless, achieving this simple transformation is not trivial in NiFi. This is because NiFi cannot transform json values directly. The json parameter has to be set as an FlowFile attribute with the **EvalJsonPath** processor first:
 [![nifi-evaluate-json-path.png](https://i.postimg.cc/RhY3LtKh/nifi-evaluate-json-path.png)](https://postimg.cc/WqMb2h9c)
 Then, the json parameter can be referenced within the **JoltTransformJSON** processor. The jolt is a bit tricky in this part as the available transformations via jolt at the moment are very limited. I got it by using the only two available string transformations, string slicing and concatenation:
 [![nifi-jolt-transform-json2.png](https://i.postimg.cc/BZ710rk3/nifi-jolt-transform-json2.png)](https://postimg.cc/JtJh32RY)
 #### 3. Write the data to Elasticsearch.
-Now that the messages are with representative names for business people, the date format is the required for dynamic mapping in Elasticsearch and only the interesting message data is filtered in, the data can be written to the Elasticseach cluster. The **PutElasticseachHttp** processor is used for this:
+Now that the messages are with representative names for business people, the date format is the required for dynamic mapping in Elasticsearch and only the interesting message data is filtered in, the data can be written to the Elasticsearch cluster. The **PutElasticseachHttp** processor is used for this:
 [![nifi-putelasticsearchhttp.png](https://i.postimg.cc/3JDWHd2j/nifi-putelasticsearchhttp.png)](https://postimg.cc/6ytBr6jT)
-As it can be seen on the previous picture, the number of messages written at once in the Elasticseach cluster can be changed. For this demo, we have chosen 50 messages at a time. This parameter have a crucial impact in the performance of the application. Setting the number at lower values implies a faster response in alerting the users when the patient reach an _alert-triggering_ situation, but also demands more resources from the machine hosting Healtek and writing operations are more frequent. Balancing response time and Elasticseach cluster resources is key to achieve efficiency and efectiveness and a key point in the architecture of the application. 
+As it can be seen on the previous picture, the number of messages written at once in the Elasticsearch cluster can be changed. For this demo, we have chosen 50 messages at a time. This parameter have a crucial impact in the performance of the application. Setting the number at lower values implies a faster response in alerting the users when the patient reach an _alert-triggering_ situation, but also demands more resources from the machine hosting Healtek and writing operations are more frequent. Balancing response time and Elasticsearch cluster resources is key to achieve efficiency and efectiveness and a key point in the architecture of the application. 
 
 The sequence of the processor can be seen in the final template:
 
 [![nifi-overview.png](https://i.postimg.cc/y8zSdhj6/nifi-overview.png)](https://postimg.cc/ZCVqsdXX)
 
-## Elasticseach Cluster
-### Why Elasticseach
-We decided to have a two-node cluster of Elasticsearch because it brings a nice balance between resources consumption and resilience to failures. Elasticseach is a noSQL database, specially fast when queried, making possible to run real-time queries. It allows a nice writing rate, about a couple of seconds, which is enough for the application to meet the requirements. Elasticseach is not a new technology, specially talking about Big Data ecosystem. It has been around since 2010, and the community behind is alive and the development of new releases is pretty active. More relevant than that is the functionalities that provides, as we covered every requeriment thanks to that. Those are the main factors that made Elasticsearch part of the Healtek solution.
+## Elasticsearch Cluster
+### Why Elasticsearch
+We decided to have a two-node cluster of Elasticsearch because it brings a nice balance between resources consumption and resilience to failures. Elasticsearch is a NoSQL database, specially fast when queried, making possible to run real-time queries. It allows a nice writing rate, about a couple of seconds, which is enough for the application to meet the requirements. Elasticsearch is not a new technology, specially talking about Big Data ecosystem. It has been around since 2010, and the community behind is alive and the development of new releases is pretty active. More relevant than that are the functionalities that provides, as we covered every requirement thanks to that. Those are the main factors that made Elasticsearch part of the Healtek solution.
 
-You can see specific configurations for Elasticseach services in Healtek at [YML file](https://github.com/AlejandroGRA/healtek_patient_monitoring/wiki/Services#yml-file).
+You can see specific configurations for Elasticsearch services in Healtek at [YML file](https://github.com/AlejandroGRA/healtek_patient_monitoring/wiki/Services#yml-file).
  
-### What is Elasticseach
+### What is Elasticsearch
 Looking at what Elasticsearch actually is, it is a distributed document store. Instead of storing information as rows of columnar data, Elasticsearch stores complex data structures that have been serialized as JSON documents. When you have multiple Elasticsearch nodes in a cluster, stored documents are distributed across the cluster and can be accessed immediately from any node.
 
 When a document is stored, it is indexed and fully searchable in near real-time--within 1 second. Elasticsearch uses a data structure called an inverted index that supports very fast full-text searches. An inverted index lists every unique word that appears in any document and identifies all of the documents each word occurs in.
@@ -154,7 +154,7 @@ An index can be thought of as an optimized collection of documents and each docu
 
 ## Kibana
 ### What is and Why Kibana
-Kibana is part of the Elasticstack and provides a perfect integration with Elasticseach. If we add the mindblowing possibilities to consume the data from Elasticsearch: dashboards, automatic reporting, queries, monitoring, alerting, machine learning jobs, and a big etc. it makes it obvious why Kibana has been chosen as the final service in the architecture.
+Kibana is part of the Elasticstack and provides a perfect integration with Elasticsearch. If we add the mind-blowing possibilities to consume the data from Elasticsearch: dashboards, automatic reporting, queries, monitoring, alerting, machine learning jobs, and a big etc. it makes it obvious why Kibana has been chosen as the final service in the architecture.
 
 [Check Kibana Documentation](https://www.elastic.co/guide/en/kibana/7.10/index.html)
 
@@ -215,7 +215,8 @@ Initialize their environment, network, ports and many other configurations.
 The **sensor** service is a container that has to be built before being run. If it is already built, Docker Compose will notice and therefore won't run again the building process. 
 - Just specify the path (context) and the name of the Dockerfile (Dockerfile). 
 - Then, the container name (container_name) that will be used inside the network, this name can be used by other services of the network to connect with it. 
-- The network where the container will be part of. Be aware that the container can connect only with the containers that share the same network. - - And with depends_on you can tell Compose to launch a service before, if it is necessary for the current one to launch and run correctly. In this case, I need to have Mosquitto available to publish messages to it, otherwise it will cause an error and the sensor container will fail to run.
+- The network where the container will be part of. Be aware that the container can connect only with the containers that share the same network. 
+- And with depends_on you can tell Compose to launch a service before, if it is necessary for the current one to launch and run correctly. In this case, I need to have Mosquitto available to publish messages to it, otherwise it will cause an error and the sensor container will fail to run.
 ```
 services:
 
@@ -252,7 +253,7 @@ services:
 The **Elasticsearch** cluster configuration requires special attention:
 - Please note that you must bring up a container for each node (elasticsearch1, elasticseach2).
 - For each container (node) specify the iamge, name, ports, and networks as usual.
-- The environment part is where Docker Compose will take the values for the variables that we declare and write them into the elasticseach.yml file each time Compose create (or restart) the container. This .yml file is the main configuration file for Elasticsearch.
+- The environment part is where Docker Compose will take the values for the variables that we declare and write them into the elasticsearch.yml file each time Compose create (or restart) the container. This .yml file is the main configuration file for Elasticsearch.
   - node.name is declaring the name of the node as you may have noticed.
   - cluster.name is the name of the cluster this node is going to be. Make sure you write the exact same name for all your nodes.
   - [discovery.seed_hosts](https://www.elastic.co/guide/en/elasticsearch/reference/current/modules-discovery-settings.html) provides a list of the addresses of the master-eligible nodes in the cluster. May also be a single string containing the addresses separated by commas. Each address has the format host:port or host. The host is either a host name to be resolved by DNS, an IPv4 address, or an IPv6 address.
@@ -299,7 +300,7 @@ The **Elasticsearch** cluster configuration requires special attention:
         hard: -1
 ```
 **Kibana** has two relevant configurations for environment:
-- ELASTICSEARCH_HOSTS. Here you can point to the URL where Elasticseach is being served at.
+- ELASTICSEARCH_HOSTS. Here you can point to the URL where Elasticsearch is being served at.
 - XPACK_ENCRYPTEDSAVEDOBJECTS_ENCRYPTIONKEY. This variable is used to encrypt alert objects, and therefore is recommended to be personal (so change it). It is also mandatory to initialize it to create alerts in Kibana.
 ```
   kibana:
