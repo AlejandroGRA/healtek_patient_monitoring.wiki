@@ -2,9 +2,11 @@ As the beginning point of any project, before thinking about the possible archit
 
 Being more specific, Healtek must meet the following **six business requirements**:
 
-- The solution must be flexible to add new data sources to the pipeline on demand, making it possible to enrich data if neccesary.
-- The technologies used should allow to process data in real-time.
-- Send alerts to the interested parties based on metrics calculated in real-time over data.
-- The data must be persisted, and accesible to be consumed in form of visualizations.
+- The solution must be flexible to add new data sources to the pipeline on demand, making it possible to enrich data if necessary.
+- The technologies used should allow to process data in near real-time.
+- The data on movement can be transformed and it is persisted.
 - Persisted data have to be available to query.
+- Metrics and aggregations should be ease to make.
+- Send alerts to the interested parties based on metrics calculated in real-time over data.
+- The data must be persisted, and accessible to be consumed in form of visualizations.
 - It has to be a way to perform predictions based on the stored data.
