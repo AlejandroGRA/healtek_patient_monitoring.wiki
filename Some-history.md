@@ -22,7 +22,7 @@ I had two major limitations:
 
 2. **Windows 10**. 
 - I ignored how bad Docker behaves on Windows, until I tried to launch six containers with Docker Compose from PowerShell. At first I thought that not setting up a Linux virtual machine for the project but instead launching it directly on my host machine would allow me to use all my RAM and CPU resources, expanding the available space to create a bigger application. I was wrong. Docker was lagging badly, I tried several solutions to optimize it, but time was running. I ended up setting a Ubuntu 20.4 virtual machine in VirtualBox. At this point, Windows 10 had had a determinant impact on my final solution. I had to be very picky with the technologies.
-- Some of the containers I thought of including in the architecture gave me trouble. For instance, all images that I tried for Impala failed, but also some Hadoop clusters, and I had little time for debugging, so I saw potential in using Elasticsearch with Kibana and it worked fine.
+- Some of the containers I thought of including in the architecture gave me trouble (because of Windows). For instance, all images that I tried for Impala failed, but also some Hadoop clusters, and I had little time for debugging, so I saw potential in using Elasticsearch with Kibana and it worked fine.
 
 ## What I have learned
 
